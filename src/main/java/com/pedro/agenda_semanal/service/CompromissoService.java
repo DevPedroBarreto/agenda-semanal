@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 
-@Service                                       // "esta classe é um service; Spring, crie e gerencie"
+@Service // "esta classe é um service; Spring, crie e gerencie"
 public class CompromissoService {
 
         private final CompromissoRepository repository;
