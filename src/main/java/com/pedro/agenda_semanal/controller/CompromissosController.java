@@ -1,8 +1,11 @@
 package com.pedro.agenda_semanal.controller;
 
 
+import com.pedro.agenda_semanal.dto.CompromissoRequest;
+import com.pedro.agenda_semanal.dto.CompromissoResponse;
 import com.pedro.agenda_semanal.model.Compromisso;
 import com.pedro.agenda_semanal.service.CompromissoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,15 +25,20 @@ public class CompromissosController {
 
 
     @GetMapping("/compromissos")
-    public List<Compromisso> listar(){
-        return service.listar();
+    public List<CompromissoResponse> listar() {
+
+        return service.listar().stream()
+                .map(CompromissoResponse::de)
+                .toList();
     }
 
+
     @PostMapping("/compromissos")
-    public ResponseEntity<Compromisso> criar(@RequestBody Compromisso novo) {
+    public ResponseEntity<CompromissoResponse> criar(@Valid @RequestBody CompromissoRequest req) {
         try {
-            Compromisso criado = service.criar(novo);
-            return ResponseEntity.status(HttpStatus.CREATED).body(criado);
+            Compromisso criado = service.criar(req.paraEntidade()); // ENTRADA: Request → entity
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(CompromissoResponse.de(criado)); // SAÍDA: entity → Response
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -46,21 +54,22 @@ public class CompromissosController {
 
 
     @GetMapping("/compromissos/{id}")
-    public ResponseEntity<Compromisso> buscar(@PathVariable Long id){
+    public ResponseEntity<CompromissoResponse> buscar(@PathVariable Long id) {
 
         Optional<Compromisso> c = service.buscar(id);
         if (c.isPresent()) {
-            return ResponseEntity.ok(c.get());
+            return ResponseEntity.ok(CompromissoResponse.de(c.get()));
         }
         return ResponseEntity.notFound().build();
     }
 
     @PutMapping("/compromissos/{id}")
-    public ResponseEntity<Compromisso> atualizar(@PathVariable Long id, @RequestBody Compromisso dados) {
+    public ResponseEntity<CompromissoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody CompromissoRequest req) {
         try {
-            Optional<Compromisso> atualizado = service.atualizar(id, dados);
+            Optional<Compromisso> atualizado = service.atualizar(id, req.paraEntidade());
             if (atualizado.isPresent()) {
-                return ResponseEntity.ok(atualizado.get());       // 200
+
+                return ResponseEntity.ok(CompromissoResponse.de(atualizado.get())); // 200
             }
             return ResponseEntity.notFound().build();             // 404
         } catch (IllegalArgumentException e) {
