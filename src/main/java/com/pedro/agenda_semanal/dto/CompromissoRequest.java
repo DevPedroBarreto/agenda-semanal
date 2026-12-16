@@ -23,7 +23,7 @@ public record CompromissoRequest(
         @NotNull(message = "O horário de fim é obrigatório")
         LocalTime fim,
 
-        @NotNull(message = "A categoria é obrigatporio")
+        @NotNull(message = "A categoria é obrigatório")
         Categoria categoria)
     {
     public Compromisso paraEntidade() {
