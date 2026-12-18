@@ -10,8 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.lang.annotation.Retention;
 import java.util.List;
 import java.util.Optional;
+
+import static com.sun.beans.introspect.PropertyInfo.Name.required;
 
 
 @RestController
@@ -25,9 +28,9 @@ public class CompromissosController {
 
 
     @GetMapping("/compromissos")
-    public List<CompromissoResponse> listar() {
+    public List<CompromissoResponse> listar(@RequestParam(required = false) Dia dia, @RequestParam(required = false)Categoria categoria) {
 
-        return service.listar().stream()
+        return service.listar(dia, categoria).stream()
                 .map(CompromissoResponse::de)
                 .toList();
     }

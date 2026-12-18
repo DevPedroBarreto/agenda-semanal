@@ -1,5 +1,6 @@
 package com.pedro.agenda_semanal.service;
 
+import com.pedro.agenda_semanal.model.Categoria;
 import com.pedro.agenda_semanal.model.Compromisso;
 import com.pedro.agenda_semanal.repository.CompromissoRepository;
 
@@ -25,8 +26,31 @@ public class CompromissoService {
             }
         }
 
-        public List<Compromisso> listar() {
-            List<Compromisso> compromissos = repository.findAll(); // Consulta ao banco
+        private void validarConflito(Compromisso novo, Long idIgnorado) {
+            for (Compromisso existente : repository.findByDia(novo.getDia())) {
+
+            if (existente.getId().equals(idIgnorado)) {
+                continue;                   // pula este e vai para o próximo
+            }
+            if (novo.getInicio().isBefore(existente.getFim())
+                    && existente.getInicio().isBefore(novo.getFim())) {
+                throw new IllegalArgumentException(
+                        "Conflito de horário com: " + existente.getTitulo());
+            }
+        }
+
+        public List<Compromisso> listar(Dia dia, Categoria categoria) {
+            List<Compromisso> compromissos;
+
+                if (dia != null && categoria != null) {
+                    compromissos = repository.findByDiaAndCategoria(dia, categoria);
+                } else if (dia != null) {
+                    compromissos = repository.findByDia(dia);
+                } else if (categoria != null) {
+                    compromissos = repository.findByCategoria(categoria);
+                } else {
+                    compromissos = repository.findAll();
+                }
 
             compromissos.sort(Comparator.comparing(Compromisso::getDia).thenComparing(Compromisso::getInicio)); // ordena os dados
 
@@ -56,28 +80,16 @@ public class CompromissoService {
         }
 
         public Optional<Compromisso> atualizar(Long id, Compromisso dados) {
-            validarHorario(dados);                 // 1. regra primeiro (pode lançar exceção)
+            validarHorario(dados);
             validarConflito(dados, id);
-            if (!repository.existsById(id)) {         // 2. existe?
-            return Optional.empty();              //    não: caixa vazia
+            if (!repository.existsById(id)) {
+            return Optional.empty();
             }
 
-            dados.setId(id);                          // 3. o id da URL vai para o objeto
-            return Optional.of(repository.save(dados));   // 4. save com id = UPDATE; caixa cheia
+            dados.setId(id);
+            return Optional.of(repository.save(dados));
         }
 
-        private void validarConflito(Compromisso novo, Long idIgnorado) {
-            for (Compromisso existente : repository.findByDia(novo.getDia())) {
-
-                if (existente.getId().equals(idIgnorado)) {
-                    continue;                   // pula este e vai para o próximo
-                }
-                if (novo.getInicio().isBefore(existente.getFim())
-                        && existente.getInicio().isBefore(novo.getFim())) {
-                    throw new IllegalArgumentException(
-                        "Conflito de horário com: " + existente.getTitulo());
-                }
-        }
     }
 
 }
