@@ -10,11 +10,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.lang.annotation.Retention;
 import java.util.List;
 import java.util.Optional;
 
-import static com.sun.beans.introspect.PropertyInfo.Name.required;
+import com.pedro.agenda_semanal.model.Categoria;
+import com.pedro.agenda_semanal.model.Dia;
+import java.util.Map;
 
 
 @RestController
@@ -78,6 +79,11 @@ public class CompromissosController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();           // 400
         }
+    }
+
+    @GetMapping("/compromissos/resumo")
+    public Map<Categoria, Double> resumo() {
+        return service.resumoHoras();
     }
 
 }
