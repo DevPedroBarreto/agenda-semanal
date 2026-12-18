@@ -41,6 +41,7 @@ public class CompromissoService {
         public Compromisso criar(Compromisso novo) {
 
             validarHorario(novo);
+            validarConflito(novo, null);
 
             return repository.save(novo);
         }
@@ -56,7 +57,7 @@ public class CompromissoService {
 
         public Optional<Compromisso> atualizar(Long id, Compromisso dados) {
             validarHorario(dados);                 // 1. regra primeiro (pode lançar exceção)
-
+            validarConflito(dados, id);
             if (!repository.existsById(id)) {         // 2. existe?
             return Optional.empty();              //    não: caixa vazia
             }
@@ -64,6 +65,20 @@ public class CompromissoService {
             dados.setId(id);                          // 3. o id da URL vai para o objeto
             return Optional.of(repository.save(dados));   // 4. save com id = UPDATE; caixa cheia
         }
+
+        private void validarConflito(Compromisso novo, Long idIgnorado) {
+            for (Compromisso existente : repository.findByDia(novo.getDia())) {
+
+                if (existente.getId().equals(idIgnorado)) {
+                    continue;                   // pula este e vai para o próximo
+                }
+                if (novo.getInicio().isBefore(existente.getFim())
+                        && existente.getInicio().isBefore(novo.getFim())) {
+                    throw new IllegalArgumentException(
+                        "Conflito de horário com: " + existente.getTitulo());
+                }
+        }
+    }
 
 }
 
