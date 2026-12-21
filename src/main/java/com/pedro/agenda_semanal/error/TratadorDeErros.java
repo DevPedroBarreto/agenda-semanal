@@ -27,7 +27,7 @@ public class TratadorDeErros {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErroResponse> jsonIvalido(HttpMessageNotReadableException e) {
+    public ResponseEntity<ErroResponse> jsonInvalido(HttpMessageNotReadableException e) {
         ErroResponse corpo = new ErroResponse(400, "JSON inválido. Confira os campos e os formatos.", List.of());
         return ResponseEntity.badRequest().body(corpo);
     }
