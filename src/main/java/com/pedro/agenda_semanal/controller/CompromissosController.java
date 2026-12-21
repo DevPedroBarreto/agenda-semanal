@@ -39,13 +39,10 @@ public class CompromissosController {
 
     @PostMapping("/compromissos")
     public ResponseEntity<CompromissoResponse> criar(@Valid @RequestBody CompromissoRequest req) {
-        try {
-            Compromisso criado = service.criar(req.paraEntidade()); // ENTRADA: Request → entity
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(CompromissoResponse.de(criado)); // SAÍDA: entity → Response
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+
+        Compromisso criado = service.criar(req.paraEntidade()); // ENTRADA: Request → entity
+            return ResponseEntity.status(HttpStatus.CREATED).body(CompromissoResponse.de(criado)); // SAÍDA: entity → Response
+
     }
 
     @DeleteMapping("/compromissos/{id}")
@@ -69,16 +66,13 @@ public class CompromissosController {
 
     @PutMapping("/compromissos/{id}")
     public ResponseEntity<CompromissoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody CompromissoRequest req) {
-        try {
+
             Optional<Compromisso> atualizado = service.atualizar(id, req.paraEntidade());
             if (atualizado.isPresent()) {
-
                 return ResponseEntity.ok(CompromissoResponse.de(atualizado.get())); // 200
             }
             return ResponseEntity.notFound().build();             // 404
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();           // 400
-        }
+
     }
 
     @GetMapping("/compromissos/resumo")
