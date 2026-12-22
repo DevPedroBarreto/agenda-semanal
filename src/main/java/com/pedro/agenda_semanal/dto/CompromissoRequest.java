@@ -10,20 +10,20 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalTime;
 
 public record CompromissoRequest(
-        @NotBlank(message = "O titulo é obrigatório")
-        @Size(max = 100, message = "O titulo deve ter no maximo 100 caracteres")
+        @NotBlank(message = "O título é obrigatório")
+        @Size(max = 100, message = "O título deve ter no máximo 100 caracteres")
         String titulo,
 
         @NotNull(message = "O dia é obrigatório")
         Dia dia,
 
-        @NotNull(message = "O horário de inicio é obrigatório")
+        @NotNull(message = "O horário de início é obrigatório")
         LocalTime inicio,
 
         @NotNull(message = "O horário de fim é obrigatório")
         LocalTime fim,
 
-        @NotNull(message = "A categoria é obrigatório")
+        @NotNull(message = "A categoria é obrigatória")
         Categoria categoria)
     {
     public Compromisso paraEntidade() {
