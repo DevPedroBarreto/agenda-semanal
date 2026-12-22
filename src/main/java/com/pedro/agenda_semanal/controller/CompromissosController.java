@@ -5,6 +5,8 @@ import com.pedro.agenda_semanal.dto.CompromissoRequest;
 import com.pedro.agenda_semanal.dto.CompromissoResponse;
 import com.pedro.agenda_semanal.model.Compromisso;
 import com.pedro.agenda_semanal.service.CompromissoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,7 @@ import java.util.Map;
 
 
 @RestController
+@Tag(name = "Compromissos", description = "Cadastro e consulta da agenda semanal")
 public class CompromissosController {
 
     private final CompromissoService service;
@@ -27,7 +30,8 @@ public class CompromissosController {
         this.service = service;
     }
 
-
+    @Operation(summary = "Listar os compromissos",
+            description = "Ordenados por dia e horário. Aceita filtros opcionais por dia e categoria.")
     @GetMapping("/compromissos")
     public List<CompromissoResponse> listar(@RequestParam(required = false) Dia dia, @RequestParam(required = false)Categoria categoria) {
 
@@ -36,7 +40,7 @@ public class CompromissosController {
                 .toList();
     }
 
-
+    @Operation(summary = "Criar um compromissos", description = "Cria os compromissos")
     @PostMapping("/compromissos")
     public ResponseEntity<CompromissoResponse> criar(@Valid @RequestBody CompromissoRequest req) {
 
@@ -45,6 +49,7 @@ public class CompromissosController {
 
     }
 
+    @Operation(summary = "Deletar um compromisso", description = "Deleta os compromissos de acordo com o ID informado")
     @DeleteMapping("/compromissos/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         if (service.deletar(id)) {
@@ -53,7 +58,7 @@ public class CompromissosController {
         return ResponseEntity.notFound().build();         // 404: não existia
     }
 
-
+    @Operation(summary = "Buscar um compromissos", description = "Busca compromisso especificos de acordo com o ID informado")
     @GetMapping("/compromissos/{id}")
     public ResponseEntity<CompromissoResponse> buscar(@PathVariable Long id) {
 
@@ -64,6 +69,7 @@ public class CompromissosController {
         return ResponseEntity.notFound().build();
     }
 
+    @Operation(summary = "Atuliza um compromisso", description = "Altera o compromisso. Necessário informar o JSON inteiro, mesmo que não tenha alteração")
     @PutMapping("/compromissos/{id}")
     public ResponseEntity<CompromissoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody CompromissoRequest req) {
 
@@ -75,6 +81,7 @@ public class CompromissosController {
 
     }
 
+    @Operation(summary = "Resumo de horas", description = "Remuso de horas de todas as categorias.")
     @GetMapping("/compromissos/resumo")
     public Map<Categoria, Double> resumo() {
         return service.resumoHoras();
