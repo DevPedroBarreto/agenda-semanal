@@ -1,11 +1,13 @@
 # 📅 Agenda Semanal
 
-> API REST para organizar a rotina da semana entre vida profissional, espiritual, atividade física e estudos: cadastre seus compromissos por dia e horário e consulte a semana inteira, ordenada.
+> API REST para organizar a rotina da semana entre vida profissional, espiritual, atividade física e estudos: cadastre compromissos por dia e horário, evite conflitos de agenda e descubra quantas horas por semana você dedica a cada área da vida.
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
 ![Java](https://img.shields.io/badge/Java-21-red?logo=openjdk)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=black)
+![Testes](https://img.shields.io/badge/testes-JUnit%205%20%2B%20Mockito-25A162?logo=junit5&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-em%20breve-DD0031?logo=angular&logoColor=white)
 
 ---
@@ -27,21 +29,20 @@ Cada compromisso tem um título, um dia da semana, um horário de início e fim 
 SEGUNDA | 07:00 - 17:00 | Trabalho | PROFISSIONAL
 ```
 
-O projeto começou como um programa de console em Java puro (veja a tag [`v0.1-console`](https://github.com/DevPedroBarreto/agenda-semanal/tree/v0.1-console)) e evoluiu para uma API REST com Spring Boot e PostgreSQL. O próximo passo é a interface web em Angular.
+O projeto começou como um programa de console em Java puro (veja a tag [`v0.1-console`](https://github.com/DevPedroBarreto/agenda-semanal/tree/v0.1-console)) e evoluiu para uma API REST com Spring Boot, PostgreSQL, documentação interativa e testes automatizados. O próximo passo é a interface web em Angular.
 
 ## ✨ Funcionalidades
 
-- [x] Cadastrar compromissos (título, dia da semana, início, fim e categoria)
+- [x] Cadastrar, listar, buscar, editar e excluir compromissos (CRUD completo)
 - [x] Listar a semana ordenada por dia e horário de início
-- [x] Buscar um compromisso pelo id
-- [x] Editar e excluir compromissos
+- [x] Filtrar compromissos por dia e por categoria
 - [x] Recusar horários inválidos (o fim precisa ser depois do início)
-- [x] Persistência em banco de dados PostgreSQL
-- [ ] Bloquear conflitos de horário no mesmo dia
-- [ ] Filtrar compromissos por dia e por categoria
-- [ ] Resumo semanal de horas por categoria
-- [ ] Documentação interativa com Swagger
-- [ ] Testes automatizados
+- [x] **Bloquear conflitos de horário** no mesmo dia
+- [x] **Resumo semanal de horas por categoria**
+- [x] Validação dos dados de entrada com mensagens claras
+- [x] Respostas de erro padronizadas em JSON
+- [x] Documentação interativa com Swagger
+- [x] Testes automatizados das regras de negócio
 - [ ] Interface web em Angular
 - [ ] Deploy online
 
@@ -50,11 +51,12 @@ O projeto começou como um programa de console em Java puro (veja a tag [`v0.1-c
 | Camada | Tecnologia |
 |---|---|
 | Linguagem | Java 21 |
-| Framework | Spring Boot 4.1 (Spring Web) |
+| Framework | Spring Boot 4.1 (Spring Web, Validation) |
 | Persistência | Spring Data JPA + Hibernate |
 | Banco de dados | PostgreSQL |
+| Documentação | springdoc-openapi (Swagger UI) |
+| Testes | JUnit 5 + Mockito |
 | Build | Maven (com Maven Wrapper) |
-| Testes de API | Postman |
 | Front-end | Angular *(em desenvolvimento)* |
 
 ## 🏗️ Arquitetura
@@ -62,40 +64,50 @@ O projeto começou como um programa de console em Java puro (veja a tag [`v0.1-c
 O projeto segue a arquitetura em camadas, em que cada uma tem uma única responsabilidade:
 
 ```
-Cliente (Postman / navegador)
+Cliente (Swagger / Postman / Angular)
         │  HTTP + JSON
         ▼
-┌──────────────────────┐
-│  Controller          │  recebe requisições e devolve respostas com o status HTTP certo
-├──────────────────────┤
-│  Service             │  aplica as regras de negócio (validação de horário, ordenação)
-├──────────────────────┤
-│  Repository          │  acessa o banco via Spring Data JPA
-└──────────────────────┘
+┌───────────────────────────┐
+│  Controller               │  recebe requisições, converte DTOs e devolve o status HTTP
+├───────────────────────────┤
+│  Service                  │  regras de negócio: horário válido, conflitos, ordenação, resumo
+├───────────────────────────┤
+│  Repository               │  acesso ao banco via Spring Data JPA
+└───────────────────────────┘
         │  SQL (gerado pelo Hibernate)
         ▼
     PostgreSQL
+
+Tratador de erros (@RestControllerAdvice): transforma exceções em respostas JSON padronizadas
 ```
 
 ```
 src/main/java/com/pedro/agenda_semanal/
 ├── AgendaSemanalApplication.java
-├── controller/   → CompromissosController, PingController
-├── service/      → CompromissoService
-├── repository/   → CompromissoRepository
-└── model/        → Compromisso (entidade JPA), Dia, Categoria
+├── controller/   → CompromissosController
+├── service/      → CompromissoService (regras de negócio)
+├── repository/   → CompromissoRepository (consultas derivadas do Spring Data)
+├── model/        → Compromisso (entidade JPA), Dia, Categoria
+├── dto/          → CompromissoRequest (entrada validada), CompromissoResponse (saída)
+└── error/        → TratadorDeErros, ErroResponse
 ```
+
+A entidade do banco nunca é exposta diretamente: a API recebe e devolve **DTOs**, o que impede, por exemplo, que o cliente escolha o id de um compromisso.
 
 ## 🔌 Endpoints
 
 | Método | Endpoint | Descrição | Respostas |
 |---|---|---|---|
-| `GET` | `/compromissos` | Lista todos os compromissos, ordenados por dia e início | `200` |
+| `GET` | `/compromissos` | Lista os compromissos, ordenados por dia e início | `200` |
+| `GET` | `/compromissos?dia=SEGUNDA` | Filtra por dia | `200` · `400` |
+| `GET` | `/compromissos?categoria=ESTUDOS` | Filtra por categoria (os dois filtros podem ser combinados) | `200` · `400` |
 | `GET` | `/compromissos/{id}` | Busca um compromisso pelo id | `200` · `404` |
+| `GET` | `/compromissos/resumo` | Soma as horas semanais de cada categoria | `200` |
 | `POST` | `/compromissos` | Cria um compromisso (o id é gerado pelo banco) | `201` · `400` |
 | `PUT` | `/compromissos/{id}` | Substitui um compromisso existente | `200` · `400` · `404` |
 | `DELETE` | `/compromissos/{id}` | Remove um compromisso | `204` · `404` |
-| `GET` | `/ping` | Verifica se a API está no ar (responde `pong`) | `200` |
+
+A documentação completa, com exemplos e a possibilidade de testar cada endpoint pelo navegador, fica no **Swagger**: `http://localhost:8080/swagger-ui.html`.
 
 ### Exemplo: criar um compromisso
 
@@ -118,7 +130,7 @@ Content-Type: application/json
 
 ```json
 {
-  "id": 17,
+  "id": 16,
   "titulo": "Pedalar",
   "dia": "QUARTA",
   "inicio": "17:40:00",
@@ -127,18 +139,55 @@ Content-Type: application/json
 }
 ```
 
+### Exemplo: resumo de horas
+
+```http
+GET /compromissos/resumo
+```
+
+```json
+{
+  "ESTUDOS": 3.25,
+  "PROFISSIONAL": 50.0,
+  "ESPIRITUAL": 6.5,
+  "ATIVIDADE_FISICA": 2.3333333333333335
+}
+```
+
 ### Valores aceitos
 
 | Campo | Valores |
 |---|---|
+| `titulo` | texto obrigatório, até 100 caracteres |
 | `dia` | `SEGUNDA`, `TERCA`, `QUARTA`, `QUINTA`, `SEXTA`, `SABADO`, `DOMINGO` |
 | `categoria` | `PROFISSIONAL`, `ESPIRITUAL`, `ATIVIDADE_FISICA`, `ESTUDOS` |
 | `inicio`, `fim` | horário no formato `HH:mm` (ex.: `07:00`) |
 
-### Regras de negócio
+## 📏 Regras de negócio
 
-- O horário de **fim precisa ser depois do início**. Caso contrário, a API responde `400 Bad Request` e nada é salvo. Isso vale para `POST` e `PUT`.
-- No `PUT`, o compromisso é **substituído por inteiro**: envie todos os campos, mesmo os que não mudaram.
+- **Horário válido:** o fim precisa ser depois do início.
+- **Sem conflitos:** um compromisso não pode se sobrepor a outro do mesmo dia. Compromissos que apenas se encostam (um termina às 18:50 e o outro começa às 18:50) são permitidos.
+- **PUT substitui tudo:** envie o compromisso completo, mesmo os campos que não mudaram. As mesmas regras de horário valem na edição, e o próprio compromisso editado não conta como conflito.
+- **Filtros sem resultado** respondem `200` com uma lista vazia; o `404` é reservado para um id que não existe.
+
+## ⚠️ Respostas de erro
+
+Todos os erros da API seguem o mesmo formato:
+
+```json
+{
+  "status": 400,
+  "erro": "Conflito de horário com: Faculdade",
+  "detalhes": []
+}
+```
+
+| Situação | `erro` | `detalhes` |
+|---|---|---|
+| Conflito de horário | `Conflito de horário com: <título>` | vazio |
+| Fim antes do início | `O fim precisa ser depois do início` | vazio |
+| Campos inválidos ou faltando | `Dados inválidos` | um item por campo, ex.: `titulo: O título é obrigatório` |
+| JSON malformado ou valor desconhecido (ex.: `"dia": "segunda"`) | `JSON inválido. Confira os campos e os formatos.` | vazio |
 
 ## 🚀 Como executar
 
@@ -165,9 +214,7 @@ No pgAdmin ou no `psql`, crie um banco chamado `agenda`:
 CREATE DATABASE agenda;
 ```
 
-A tabela `compromissos` é criada automaticamente pelo Hibernate na primeira execução.
-
-A aplicação se conecta com o usuário `postgres` em `localhost:5432` (veja `src/main/resources/application.properties`).
+A tabela `compromissos` é criada automaticamente pelo Hibernate na primeira execução. A aplicação se conecta com o usuário `postgres` em `localhost:5432` (veja `src/main/resources/application.properties`).
 
 ### 3. Informar a senha do banco
 
@@ -176,13 +223,13 @@ Por segurança, a senha **não fica no código**: ela é lida da variável de am
 **Windows (PowerShell)**
 
 ```powershell
-$env:DB_PASSWORD="sua_senha"
+$env:DB_PASSWORD='sua_senha'
 ```
 
 **Linux, macOS ou Git Bash**
 
 ```bash
-export DB_PASSWORD="sua_senha"
+export DB_PASSWORD='sua_senha'
 ```
 
 ### 4. Rodar a aplicação
@@ -199,25 +246,45 @@ export DB_PASSWORD="sua_senha"
 ./mvnw spring-boot:run
 ```
 
-Quando aparecer `Tomcat started on port 8080`, a API está disponível em `http://localhost:8080`. Teste com:
+Quando aparecer `Tomcat started on port 8080`, a API está no ar:
 
-```bash
-curl http://localhost:8080/ping
+- **Swagger (documentação interativa):** `http://localhost:8080/swagger-ui.html`
+- **Especificação OpenAPI (JSON):** `http://localhost:8080/v3/api-docs`
+
+## 🧪 Testes
+
+As regras de negócio do `CompromissoService` são cobertas por testes unitários com **JUnit 5** e **Mockito**. O repositório é substituído por um *mock*, então os testes rodam em segundos e **não precisam de banco de dados**.
+
+| Teste | O que garante |
+|---|---|
+| `deveCriarCompromissoValido` | um compromisso válido é salvo |
+| `deveRecusarFimAntesDoInicio` | horário inválido lança exceção e nada é salvo |
+| `deveRecusarConflito` | sobreposição com outro compromisso do dia lança exceção, cita o compromisso em conflito e nada é salvo |
+
+Para rodar:
+
+**Windows (PowerShell)**
+
+```powershell
+.\mvnw.cmd test -Dtest=CompromissoServiceTest
 ```
 
-## 🧪 Testando com o Postman
+**Linux, macOS ou Git Bash**
 
-A pasta [`postman/`](postman/) tem uma Collection pronta com as requisições da API.
+```bash
+./mvnw test -Dtest=CompromissoServiceTest
+```
 
-1. No Postman, clique em **Import** e selecione o arquivo `.json` da pasta `postman/`.
-2. Com a aplicação rodando, execute as requisições da Collection.
+## 🧭 Testando com o Postman
+
+Além do Swagger, a pasta [`postman/`](postman/) tem uma Collection com requisições da API. No Postman, clique em **Import** e selecione o arquivo `.json` da pasta.
 
 ## 🗺️ Roadmap
 
 - [x] **Etapa 1:** Fundamentos de Java e versão em console ([`v0.1-console`](https://github.com/DevPedroBarreto/agenda-semanal/tree/v0.1-console))
 - [x] **Etapa 2:** API REST com Spring Boot (dados em memória)
 - [x] **Etapa 3:** Persistência com PostgreSQL, camada service e CRUD completo
-- [ ] **Etapa 4:** DTOs, regra de conflito de horário, tratamento de erros, Swagger e testes
+- [x] **Etapa 4:** DTOs, validação, regra de conflito, filtros, resumo de horas, tratamento de erros, Swagger e testes
 - [ ] **Etapa 5:** Front-end em Angular consumindo a API
 - [ ] **Etapa 6:** Deploy da API, do banco e do front-end
 
