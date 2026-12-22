@@ -40,7 +40,8 @@ public class CompromissosController {
                 .toList();
     }
 
-    @Operation(summary = "Criar um compromissos", description = "Cria os compromissos")
+    @Operation(summary = "Criar um compromisso",
+            description = "O fim precisa ser depois do início, e o horário não pode se sobrepor a outro compromisso do mesmo dia.")
     @PostMapping("/compromissos")
     public ResponseEntity<CompromissoResponse> criar(@Valid @RequestBody CompromissoRequest req) {
 
@@ -49,7 +50,8 @@ public class CompromissosController {
 
     }
 
-    @Operation(summary = "Deletar um compromisso", description = "Deleta os compromissos de acordo com o ID informado")
+    @Operation(summary = "Deletar um compromisso",
+            description = "Remove o compromisso do ID informado. Retorna 404 se ele não existir.")
     @DeleteMapping("/compromissos/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         if (service.deletar(id)) {
@@ -58,10 +60,11 @@ public class CompromissosController {
         return ResponseEntity.notFound().build();         // 404: não existia
     }
 
-    @Operation(summary = "Buscar um compromissos", description = "Busca compromisso especificos de acordo com o ID informado")
+    @Operation(summary = "Buscar um compromisso",
+            description = "Busca o compromisso do ID informado. Retorna 404 se ele não existir.")
+
     @GetMapping("/compromissos/{id}")
     public ResponseEntity<CompromissoResponse> buscar(@PathVariable Long id) {
-
         Optional<Compromisso> c = service.buscar(id);
         if (c.isPresent()) {
             return ResponseEntity.ok(CompromissoResponse.de(c.get()));
@@ -69,7 +72,8 @@ public class CompromissosController {
         return ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Atuliza um compromisso", description = "Altera o compromisso. Necessário informar o JSON inteiro, mesmo que não tenha alteração")
+    @Operation(summary = "Atualizar um compromisso",
+            description = "Envie o JSON completo, mesmo os campos que não mudaram. Valem as mesmas regras de horário do cadastro.")
     @PutMapping("/compromissos/{id}")
     public ResponseEntity<CompromissoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody CompromissoRequest req) {
 
@@ -81,7 +85,8 @@ public class CompromissosController {
 
     }
 
-    @Operation(summary = "Resumo de horas", description = "Remuso de horas de todas as categorias.")
+    @Operation(summary = "Resumir as horas por categoria",
+            description = "Soma as horas semanais dedicadas a cada área: profissional, espiritual, atividade física e estudos.")
     @GetMapping("/compromissos/resumo")
     public Map<Categoria, Double> resumo() {
         return service.resumoHoras();
