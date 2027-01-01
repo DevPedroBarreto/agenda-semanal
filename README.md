@@ -1,292 +1,110 @@
-# 📅 Agenda Semanal
+# 📅 Agenda Semanal · Web
 
-> API REST para organizar a rotina da semana entre vida profissional, espiritual, atividade física e estudos: cadastre compromissos por dia e horário, evite conflitos de agenda e descubra quantas horas por semana você dedica a cada área da vida.
+> Interface web da **Agenda Semanal**: veja a sua semana em colunas, cadastre e apague compromissos e acompanhe quantas horas você dedica a cada área da vida: profissional, espiritual, atividade física e estudos.
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
-![Java](https://img.shields.io/badge/Java-21-red?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=black)
-![Testes](https://img.shields.io/badge/testes-JUnit%205%20%2B%20Mockito-25A162?logo=junit5&logoColor=white)
-![Angular](https://img.shields.io/badge/Angular-em%20breve-DD0031?logo=angular&logoColor=white)
+![Status](https://img.shields.io/badge/status-online-brightgreen)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
+
+## 🌐 Acesse online
+
+| | Link |
+|---|---|
+| 🖥️ **Aplicação** | https://agenda-semanal-web.vercel.app |
+| ⚙️ **API (back-end em Java + Spring Boot)** | https://github.com/DevPedroBarreto/agenda-semanal |
+| 📖 **Documentação da API (Swagger)** | https://agenda-semanal-szpw.onrender.com/swagger-ui.html |
+
+> ⏳ A API está no plano gratuito do Render, que "dorme" após 15 minutos sem uso. Se a agenda mostrar um erro ao abrir, aguarde cerca de 1 minuto e recarregue a página.
 
 ---
 
 ## 💡 Sobre o projeto
 
-A **Agenda Semanal** nasceu de uma necessidade real: organizar a minha rotina e equilibrar quatro áreas da vida.
-
-| Categoria | Valor na API | Exemplos |
-|---|---|---|
-| 💼 Profissional | `PROFISSIONAL` | trabalho, reuniões, projetos |
-| 🙏 Espiritual | `ESPIRITUAL` | igreja, oração, leitura |
-| 🏃 Atividade física | `ATIVIDADE_FISICA` | academia, corrida, bicicleta |
-| 📚 Estudos | `ESTUDOS` | faculdade, cursos, programação |
-
-Cada compromisso tem um título, um dia da semana, um horário de início e fim e uma categoria:
+Este é o front-end de um projeto **full stack** construído do zero: a API REST em Java com Spring Boot e PostgreSQL fica no repositório [agenda-semanal](https://github.com/DevPedroBarreto/agenda-semanal), e esta aplicação Angular consome essa API.
 
 ```
-SEGUNDA | 07:00 - 17:00 | Trabalho | PROFISSIONAL
+Vercel (este projeto, Angular)  ──HTTPS──►  Render (API Spring Boot)  ──►  Neon (PostgreSQL)
 ```
-
-O projeto começou como um programa de console em Java puro (veja a tag [`v0.1-console`](https://github.com/DevPedroBarreto/agenda-semanal/tree/v0.1-console)) e evoluiu para uma API REST com Spring Boot, PostgreSQL, documentação interativa e testes automatizados. O próximo passo é a interface web em Angular.
 
 ## ✨ Funcionalidades
 
-- [x] Cadastrar, listar, buscar, editar e excluir compromissos (CRUD completo)
-- [x] Listar a semana ordenada por dia e horário de início
-- [x] Filtrar compromissos por dia e por categoria
-- [x] Recusar horários inválidos (o fim precisa ser depois do início)
-- [x] **Bloquear conflitos de horário** no mesmo dia
-- [x] **Resumo semanal de horas por categoria**
-- [x] Validação dos dados de entrada com mensagens claras
-- [x] Respostas de erro padronizadas em JSON
-- [x] Documentação interativa com Swagger
-- [x] Testes automatizados das regras de negócio
-- [ ] Interface web em Angular
-- [ ] Deploy online
+- [x] Grade da semana em 7 colunas, de segunda a domingo, com os compromissos ordenados por horário
+- [x] Cadastro de compromissos por formulário
+- [x] Exclusão de compromissos com confirmação
+- [x] **Mensagens de erro da API exibidas na tela**, como conflitos de horário e campos obrigatórios
+- [x] **Resumo de horas por categoria**, com o total da semana, atualizado automaticamente
+- [x] Cores por categoria nos cards e no resumo
+- [x] Dias e categorias exibidos em português ("Terça", "Atividade Física"), enviados à API no formato dos enums (`TERCA`, `ATIVIDADE_FISICA`)
+- [x] Avisos de carregamento e de API indisponível
+- [ ] Edição de compromissos pela interface *(a API já oferece o `PUT`)*
 
 ## 🛠️ Tecnologias
 
-| Camada | Tecnologia |
+| Recurso | Uso no projeto |
 |---|---|
-| Linguagem | Java 21 |
-| Framework | Spring Boot 4.1 (Spring Web, Validation) |
-| Persistência | Spring Data JPA + Hibernate |
-| Banco de dados | PostgreSQL |
-| Documentação | springdoc-openapi (Swagger UI) |
-| Testes | JUnit 5 + Mockito |
-| Build | Maven (com Maven Wrapper) |
-| Front-end | Angular *(em desenvolvimento)* |
+| **Angular 22** | componentes standalone e o novo controle de fluxo (`@if`, `@for`, `@empty`) |
+| **Signals** | estado da tela com `signal()` e valores derivados com `computed()` (o total de horas) |
+| **HttpClient + RxJS** | comunicação com a API REST (`GET`, `POST`, `DELETE`) via `Observable` |
+| **FormsModule** | formulário com `[(ngModel)]` (two-way binding) |
+| **TypeScript** | tipos e interfaces espelhando os DTOs da API (`Compromisso`, `CompromissoRequest`, `ErroResponse`) |
+| **Environments** | a URL da API muda entre desenvolvimento e produção sem alterar o código |
+| **Vercel** | deploy automático a cada `push` na branch `main` |
 
-## 🏗️ Arquitetura
-
-O projeto segue a arquitetura em camadas, em que cada uma tem uma única responsabilidade:
+## 🏗️ Estrutura
 
 ```
-Cliente (Swagger / Postman / Angular)
-        │  HTTP + JSON
-        ▼
-┌───────────────────────────┐
-│  Controller               │  recebe requisições, converte DTOs e devolve o status HTTP
-├───────────────────────────┤
-│  Service                  │  regras de negócio: horário válido, conflitos, ordenação, resumo
-├───────────────────────────┤
-│  Repository               │  acesso ao banco via Spring Data JPA
-└───────────────────────────┘
-        │  SQL (gerado pelo Hibernate)
-        ▼
-    PostgreSQL
-
-Tratador de erros (@RestControllerAdvice): transforma exceções em respostas JSON padronizadas
+src/
+├── environments/
+│   ├── environment.ts               → URL da API em produção
+│   └── environment.development.ts   → URL da API local (usada pelo ng serve)
+└── app/
+    ├── models/
+    │   ├── compromisso.ts           → tipos Dia e Categoria, interfaces da API
+    │   └── rotulos.ts               → nomes em português dos dias e categorias
+    ├── services/
+    │   └── compromisso-service.ts   → chamadas HTTP: listar, criar, deletar, resumo
+    └── components/
+        └── grade-semana/            → a tela: formulário, resumo e grade da semana
 ```
 
-```
-src/main/java/com/pedro/agenda_semanal/
-├── AgendaSemanalApplication.java
-├── controller/   → CompromissosController
-├── service/      → CompromissoService (regras de negócio)
-├── repository/   → CompromissoRepository (consultas derivadas do Spring Data)
-├── model/        → Compromisso (entidade JPA), Dia, Categoria
-├── dto/          → CompromissoRequest (entrada validada), CompromissoResponse (saída)
-└── error/        → TratadorDeErros, ErroResponse
-```
+O componente nunca fala com a API diretamente: ele pede os dados ao **service**, que concentra as chamadas HTTP. Quando a API recusa um cadastro, o corpo do erro (o `ErroResponse` do back-end) é lido e as mensagens aparecem acima da grade.
 
-A entidade do banco nunca é exposta diretamente: a API recebe e devolve **DTOs**, o que impede, por exemplo, que o cliente escolha o id de um compromisso.
-
-## 🔌 Endpoints
-
-| Método | Endpoint | Descrição | Respostas |
-|---|---|---|---|
-| `GET` | `/compromissos` | Lista os compromissos, ordenados por dia e início | `200` |
-| `GET` | `/compromissos?dia=SEGUNDA` | Filtra por dia | `200` · `400` |
-| `GET` | `/compromissos?categoria=ESTUDOS` | Filtra por categoria (os dois filtros podem ser combinados) | `200` · `400` |
-| `GET` | `/compromissos/{id}` | Busca um compromisso pelo id | `200` · `404` |
-| `GET` | `/compromissos/resumo` | Soma as horas semanais de cada categoria | `200` |
-| `POST` | `/compromissos` | Cria um compromisso (o id é gerado pelo banco) | `201` · `400` |
-| `PUT` | `/compromissos/{id}` | Substitui um compromisso existente | `200` · `400` · `404` |
-| `DELETE` | `/compromissos/{id}` | Remove um compromisso | `204` · `404` |
-
-A documentação completa, com exemplos e a possibilidade de testar cada endpoint pelo navegador, fica no **Swagger**: `http://localhost:8080/swagger-ui.html`.
-
-### Exemplo: criar um compromisso
-
-**Requisição**
-
-```http
-POST /compromissos
-Content-Type: application/json
-
-{
-  "titulo": "Pedalar",
-  "dia": "QUARTA",
-  "inicio": "17:40",
-  "fim": "18:40",
-  "categoria": "ATIVIDADE_FISICA"
-}
-```
-
-**Resposta** `201 Created`
-
-```json
-{
-  "id": 16,
-  "titulo": "Pedalar",
-  "dia": "QUARTA",
-  "inicio": "17:40:00",
-  "fim": "18:40:00",
-  "categoria": "ATIVIDADE_FISICA"
-}
-```
-
-### Exemplo: resumo de horas
-
-```http
-GET /compromissos/resumo
-```
-
-```json
-{
-  "ESTUDOS": 3.25,
-  "PROFISSIONAL": 50.0,
-  "ESPIRITUAL": 6.5,
-  "ATIVIDADE_FISICA": 2.3333333333333335
-}
-```
-
-### Valores aceitos
-
-| Campo | Valores |
-|---|---|
-| `titulo` | texto obrigatório, até 100 caracteres |
-| `dia` | `SEGUNDA`, `TERCA`, `QUARTA`, `QUINTA`, `SEXTA`, `SABADO`, `DOMINGO` |
-| `categoria` | `PROFISSIONAL`, `ESPIRITUAL`, `ATIVIDADE_FISICA`, `ESTUDOS` |
-| `inicio`, `fim` | horário no formato `HH:mm` (ex.: `07:00`) |
-
-## 📏 Regras de negócio
-
-- **Horário válido:** o fim precisa ser depois do início.
-- **Sem conflitos:** um compromisso não pode se sobrepor a outro do mesmo dia. Compromissos que apenas se encostam (um termina às 18:50 e o outro começa às 18:50) são permitidos.
-- **PUT substitui tudo:** envie o compromisso completo, mesmo os campos que não mudaram. As mesmas regras de horário valem na edição, e o próprio compromisso editado não conta como conflito.
-- **Filtros sem resultado** respondem `200` com uma lista vazia; o `404` é reservado para um id que não existe.
-
-## ⚠️ Respostas de erro
-
-Todos os erros da API seguem o mesmo formato:
-
-```json
-{
-  "status": 400,
-  "erro": "Conflito de horário com: Faculdade",
-  "detalhes": []
-}
-```
-
-| Situação | `erro` | `detalhes` |
-|---|---|---|
-| Conflito de horário | `Conflito de horário com: <título>` | vazio |
-| Fim antes do início | `O fim precisa ser depois do início` | vazio |
-| Campos inválidos ou faltando | `Dados inválidos` | um item por campo, ex.: `titulo: O título é obrigatório` |
-| JSON malformado ou valor desconhecido (ex.: `"dia": "segunda"`) | `JSON inválido. Confira os campos e os formatos.` | vazio |
-
-## 🚀 Como executar
+## 🚀 Como executar localmente
 
 ### Pré-requisitos
 
-- [Java 21](https://adoptium.net/) (JDK)
-- [PostgreSQL](https://www.postgresql.org/download/) rodando na porta padrão `5432`
-- Git
+- [Node.js](https://nodejs.org/) (versão LTS)
+- [Angular CLI](https://angular.dev/tools/cli): `npm install -g @angular/cli`
+- A [API da Agenda Semanal](https://github.com/DevPedroBarreto/agenda-semanal) rodando em `http://localhost:8080` (veja as instruções no README dela)
 
-O Maven não precisa ser instalado: o projeto inclui o Maven Wrapper (`mvnw`).
-
-### 1. Clonar o repositório
+### Passos
 
 ```bash
-git clone https://github.com/DevPedroBarreto/agenda-semanal.git
-cd agenda-semanal
+git clone https://github.com/DevPedroBarreto/agenda-semanal-web.git
+cd agenda-semanal-web
+npm install
+ng serve
 ```
 
-### 2. Criar o banco de dados
+Abra `http://localhost:4200`. Em desenvolvimento, a aplicação usa a API local definida em `src/environments/environment.development.ts`.
 
-No pgAdmin ou no `psql`, crie um banco chamado `agenda`:
-
-```sql
-CREATE DATABASE agenda;
-```
-
-A tabela `compromissos` é criada automaticamente pelo Hibernate na primeira execução. A aplicação se conecta com o usuário `postgres` em `localhost:5432` (veja `src/main/resources/application.properties`).
-
-### 3. Informar a senha do banco
-
-Por segurança, a senha **não fica no código**: ela é lida da variável de ambiente `DB_PASSWORD`. Defina-a no mesmo terminal em que vai rodar a aplicação.
-
-**Windows (PowerShell)**
-
-```powershell
-$env:DB_PASSWORD='sua_senha'
-```
-
-**Linux, macOS ou Git Bash**
+### Build de produção
 
 ```bash
-export DB_PASSWORD='sua_senha'
+ng build
 ```
 
-### 4. Rodar a aplicação
-
-**Windows (PowerShell)**
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-**Linux, macOS ou Git Bash**
-
-```bash
-./mvnw spring-boot:run
-```
-
-Quando aparecer `Tomcat started on port 8080`, a API está no ar:
-
-- **Swagger (documentação interativa):** `http://localhost:8080/swagger-ui.html`
-- **Especificação OpenAPI (JSON):** `http://localhost:8080/v3/api-docs`
-
-## 🧪 Testes
-
-As regras de negócio do `CompromissoService` são cobertas por testes unitários com **JUnit 5** e **Mockito**. O repositório é substituído por um *mock*, então os testes rodam em segundos e **não precisam de banco de dados**.
-
-| Teste | O que garante |
-|---|---|
-| `deveCriarCompromissoValido` | um compromisso válido é salvo |
-| `deveRecusarFimAntesDoInicio` | horário inválido lança exceção e nada é salvo |
-| `deveRecusarConflito` | sobreposição com outro compromisso do dia lança exceção, cita o compromisso em conflito e nada é salvo |
-
-Para rodar:
-
-**Windows (PowerShell)**
-
-```powershell
-.\mvnw.cmd test -Dtest=CompromissoServiceTest
-```
-
-**Linux, macOS ou Git Bash**
-
-```bash
-./mvnw test -Dtest=CompromissoServiceTest
-```
-
-## 🧭 Testando com o Postman
-
-Além do Swagger, a pasta [`postman/`](postman/) tem uma Collection com requisições da API. No Postman, clique em **Import** e selecione o arquivo `.json` da pasta.
+Os arquivos são gerados em `dist/agenda-semanal-web/browser`, usando a URL da API de `src/environments/environment.ts`.
 
 ## 🗺️ Roadmap
 
-- [x] **Etapa 1:** Fundamentos de Java e versão em console ([`v0.1-console`](https://github.com/DevPedroBarreto/agenda-semanal/tree/v0.1-console))
-- [x] **Etapa 2:** API REST com Spring Boot (dados em memória)
-- [x] **Etapa 3:** Persistência com PostgreSQL, camada service e CRUD completo
-- [x] **Etapa 4:** DTOs, validação, regra de conflito, filtros, resumo de horas, tratamento de erros, Swagger e testes
-- [ ] **Etapa 5:** Front-end em Angular consumindo a API
-- [ ] **Etapa 6:** Deploy da API, do banco e do front-end
+- [x] Grade da semana com dados da API
+- [x] Cadastro e exclusão pela tela, com os erros da API
+- [x] Cores por categoria e resumo de horas
+- [x] Deploy na Vercel conectado à API no Render
+- [ ] Edição de compromissos pela interface
+- [ ] Layout responsivo para celular
 
 ## 👨‍💻 Autor
 
